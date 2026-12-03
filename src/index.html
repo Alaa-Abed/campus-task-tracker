@@ -1,0 +1,105 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Task Tracker</title>
+<style>
+body { font-family: Arial, sans-serif; background: #eef2f7; color: #172033; margin: 0; padding: 40px 20px; }
+main { max-width: 650px; margin: auto; background: white; padding: 30px; border-radius: 16px; }
+h1 { margin-top: 0; }
+form { display: flex; gap: 10px; margin: 20px 0; }
+input[type=text] { flex: 1; min-width: 0; padding: 12px; border: 1px solid #aaa; border-radius: 6px; }
+button, select { padding: 10px; border-radius: 6px; cursor: pointer; }
+button { background: #2459d3; color: white; border: 0; }
+ul { padding: 0; list-style: none; }
+li { display: flex; align-items: center; gap: 10px; padding: 14px 0; border-bottom: 1px solid #eee; }
+li label { flex: 1; overflow-wrap: anywhere; }
+.completed { text-decoration: line-through; color: #687386; }
+</style>
+</head>
+<body>
+<main>
+<h1>Campus Task Tracker</h1>
+<p>Organize your assignments and track your progress.</p>
+<form id="form">
+<input id="title" type="text" aria-label="Assignment title" placeholder="Enter an assignment" maxlength="100" required>
+<button>Add task</button>
+</form>
+<label for="filter">Show</label>
+<select id="filter">
+<option value="all">All tasks</option>
+<option value="pending">Pending</option>
+<option value="completed">Completed</option>
+</select>
+<p id="summary"></p>
+<ul id="list"></ul>
+</main>
+<script>
+const form = document.querySelector('#form');
+const title = document.querySelector('#title');
+const filter = document.querySelector('#filter');
+const list = document.querySelector('#list');
+const summary = document.querySelector('#summary');
+let tasks = [];
+try {
+  const saved = JSON.parse(localStorage.getItem('campus-tasks') || '[]');
+  if (Array.isArray(saved)) {
+    tasks = saved.filter(task => task && typeof task.title === 'string' && typeof task.done === 'boolean');
+  }
+} catch {
+  tasks = [];
+}
+
+function save() {
+  localStorage.setItem('campus-tasks', JSON.stringify(tasks));
+  render();
+}
+
+function render() {
+  list.replaceChildren();
+  summary.textContent = `${tasks.filter(task => task.done).length} of ${tasks.length} tasks completed`;
+  tasks.forEach((task, index) => {
+    if (filter.value === 'pending' && task.done) return;
+    if (filter.value === 'completed' && !task.done) return;
+
+    const row = document.createElement('li');
+    const label = document.createElement('label');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = task.done;
+    label.className = task.done ? 'completed' : '';
+    checkbox.addEventListener('change', () => {
+      task.done = checkbox.checked;
+      save();
+    });
+    label.append(checkbox, document.createTextNode(' ' + task.title));
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Delete';
+    remove.setAttribute('aria-label', 'Delete ' + task.title);
+    remove.addEventListener('click', () => {
+      tasks.splice(index, 1);
+      save();
+    });
+    row.append(label, remove);
+    list.append(row);
+  });
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const name = title.value.trim();
+  if (!name) return;
+  tasks.push({ title: name, done: false });
+  filter.value = 'all';
+  form.reset();
+  save();
+  title.focus();
+});
+filter.addEventListener('change', render);
+render();
+</script>
+</body>
+</html>
