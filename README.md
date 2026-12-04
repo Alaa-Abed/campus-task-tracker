@@ -89,3 +89,63 @@ Requires Node.js 24:
 ## Attribution
 Created for OS Lab Assignment 2. No existing open-source application was
 used as a base project.
+
+## Production URL
+
+https://6b12ea970ef3d1087f59c836-b762a2.node-eu-13e2.iximiuz.com
+
+Deployed on an iximiuz Labs Ubuntu 26.04 playground.
+This deployment is temporary. The URL works only while the playground is running.
+
+## VPS Deployment
+
+Open the Ubuntu playground terminal in iximiuz Labs.
+
+### Install Git and Docker
+
+If Git or Docker is missing, install them:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git docker.io
+sudo systemctl enable --now docker
+```
+
+Check the installed versions:
+
+```bash
+git --version
+docker --version
+```
+
+### Clone and Build
+
+```bash
+git clone https://github.com/Alaa-Abed/campus-task-tracker.git
+cd campus-task-tracker
+sudo docker build -t campus-task-tracker:1.0 .
+```
+
+### Run and Verify
+
+```bash
+sudo docker run -d --name campus-tracker -p 3000:3000 campus-task-tracker:1.0
+sudo docker ps
+curl http://localhost:3000/health
+```
+
+If the first health request fails during startup, wait a few seconds and retry.
+The expected response is:
+
+```json
+{"status":"ok"}
+```
+
+### Access the Application
+
+1. Open **Expose HTTP(S) Ports** in iximiuz Labs.
+2. Enter port **3000**.
+3. Enable **Public**.
+4. Leave **HTTPS** disabled because the application serves HTTP inside the VM.
+5. Click **EXPOSE** and open the generated HTTPS URL.
+6. Add two tasks and mark one as completed to verify the application.
